@@ -1,4 +1,4 @@
-import { createStore } from './storage.js';
+import { createStore, newId } from './storage.js';
 import { createNotebook } from './notebook.js';
 import { renderNote, captureFormatting } from './render.js';
 
@@ -10,10 +10,11 @@ async function init() {
         const context = SillyTavern.getContext();
         const key = 'tasty_notebook_v1';
         if (!context.extensionSettings[key]?.storageId) {
-            context.extensionSettings[key] = { storageId: crypto.randomUUID() };
+            context.extensionSettings[key] = { storageId: newId() };
             context.saveSettingsDebounced();
         }
-        const book = await createNotebook(createStore(context.extensionSettings[key].storageId), {
+        const store = createStore(context.extensionSettings[key].storageId, () => SillyTavern.getContext().getRequestHeaders());
+        const book = await createNotebook(store, {
             render: (text, note) => renderNote(text, note, SillyTavern.getContext()),
         });
         const launcher = document.createElement('button');
